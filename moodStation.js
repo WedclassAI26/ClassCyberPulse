@@ -1184,19 +1184,16 @@ function playSum2248Game() {
 
                  onpointerup="end2248Connect()"
 
-                 class="grid grid-cols-5 gap-2 p-3 bg-slate-950 rounded-2xl border-2 border-amber-500/50 relative shadow-2xl max-w-[360px] mx-auto touch-none">
-
-            </div>
-
-
-
+class="grid grid-cols-5 gap-1 p-2 bg-slate-950 rounded-2xl border-2 border-amber-500/50 relative shadow-2xl mx-auto touch-none"
+style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:min(100%,340px);">
+</div>
             <button onclick="playSum2248Game()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl shadow-md transition cursor-pointer">
 
                 🔄 Xáo Bàn Chơi Mới
 
             </button>
 
-        </div>
+      
 
     `;
 
@@ -1281,19 +1278,13 @@ function render2248Board() {
 
 
             html += `
-
-                <div onpointerdown="start2248Connect(${r}, ${c}, event)"
-
-                     onpointerenter="move2248Connect(${r}, ${c})"
-
-                     class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl border flex items-center justify-center font-black text-sm sm:text-base cursor-pointer transition-all duration-150 select-none ${getTileColor(val)} ${selectClass}">
-
-                    ${val}
-
-                </div>
-
-            `;
-
+    <div
+        onpointerdown="start2248Connect(${r}, ${c}, event)"
+        onpointerenter="move2248Connect(${r}, ${c})"
+        class="w-full aspect-square rounded-lg border flex items-center justify-center font-black text-sm cursor-pointer select-none ${getTileColor(val)} ${selectClass}">
+        ${val}
+    </div>
+`;
         }
 
     }

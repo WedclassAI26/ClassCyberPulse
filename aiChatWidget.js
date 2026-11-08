@@ -48,7 +48,7 @@ async function sendMsgToAI() {
             console.error("Không tải được AIService.js:", error);
 
             container.innerHTML += `
-                <div class="bg-slate-800 p-2 rounded-xl text-slate-200 mr-6">
+                <div class="bg-slate-800 p-3 rounded-xl text-slate-200 mr-6 leading-snug whitespace-pre-line">
                     Không tải được Trạm AI trên thiết bị này.
                 </div>
             `;
@@ -85,12 +85,14 @@ async function sendMsgToAI() {
     try {
 
         const reply = await window.askClassAI(text);
-
+const compactReply = reply
+    .replace(/\n\s*\n+/g, "\n")
+    .trim();
         loading.remove();
 
         container.innerHTML += `
             <div class="bg-slate-800 p-2 rounded-xl text-slate-200 mr-6">
-                ${reply}
+                ${compactReply}
             </div>
         `;
 

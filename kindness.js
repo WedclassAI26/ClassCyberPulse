@@ -274,33 +274,68 @@ window.renderKindnessModule = function(containerId) {
 
     // DỮ LIỆU SỰ KIỆN TỰ ĐỘNG THEO 12 THÁNG
 
-    const monthlyEvents = {
+    
+const monthlyEvents = {
+    1: {
+        tag: "Chào Năm Mới – Khởi Đầu Tốt Đẹp",
+        title: "Trao nhau những lời chúc an lành, gửi gắm hy vọng đầu năm, tiếp thêm động lực và cùng nhau viết nên những câu chuyện đẹp!"
+    },
 
-        1: { tag: "Chào Xuân Mới", title: "Gửi lời chúc Tết an lành & Khai xuân may mắn cùng bè bạn!" },
+    2: {
+        tag: "Mùa Xuân Yêu Thương & An Toàn Số",
+        title: "Gửi lời chúc xuân ấm áp, sẻ chia niềm vui cùng mọi người, lan tỏa yêu thương và xây dựng những kết nối văn minh trên không gian mạng!"
+    },
 
-        2: { tag: "Tháng An Toàn Mạng", title: "Cùng nhau lan tỏa thông điệp ứng xử văn minh trên không gian số!" },
+    3: {
+        tag: "Tháng Thanh Niên – Khát Vọng Tuổi Trẻ",
+        title: "Trao nhau những lời chúc tốt đẹp, tiếp thêm nhiệt huyết tuổi trẻ, cùng học tập, sáng tạo và lan tỏa những hành động ý nghĩa!"
+    },
 
-        3: { tag: "Tháng Thanh Niên", title: "Nhiệt huyết tuổi trẻ - Thi đua học tốt & Rèn luyện kỹ năng số!" },
+    4: {
+        tag: "Tháng Sách – Tri Thức & Sáng Tạo",
+        title: "Chia sẻ những cuốn sách hay, gửi nhau lời chúc và câu chuyện truyền cảm hứng, cùng khám phá tri thức và nuôi dưỡng những ước mơ đẹp!"
+    },
 
-        4: { tag: "Tháng Sách & Sáng Tạo", title: "Chia sẻ cuốn sách hay & Đọc những câu chuyện truyền cảm hứng!" },
+    5: {
+        tag: "Mùa Thi – Tri Ân & Trưởng Thành",
+        title: "Gửi lời chúc may mắn trong mùa thi, tiếp thêm niềm tin cho nhau, cùng nỗ lực đạt kết quả tốt và lưu giữ những kỷ niệm đẹp của tuổi học trò!"
+    },
 
-        5: { tag: "Mùa Thi Rực Rỡ", title: "Gửi lời chúc anh chị khối 12 vượt cấp & Bứt phá kỳ thi cuối năm!" },
+    6: {
+        tag: "Mùa Hè Xanh – Kết Nối Yêu Thương",
+        title: "Trao nhau lời chúc mùa hè vui tươi, sẻ chia những trải nghiệm ý nghĩa, cùng làm việc tốt và lan tỏa năng lượng tích cực đến mọi người!"
+    },
 
-        6: { tag: "Mùa Hè Tình Nguyện", title: "Lan tỏa năng lượng tích cực & Tận hưởng kỳ nghỉ hè an toàn, ý nghĩa!" },
+    7: {
+        tag: "Tháng Tri Ân – Uống Nước Nhớ Nguồn",
+        title: "Gửi những lời tri ân chân thành đến các thế hệ đi trước, sẻ chia lòng biết ơn, cùng nhau gìn giữ truyền thống và lan tỏa những nghĩa cử đẹp!"
+    },
 
-        7: { tag: "Uống Nước Nhớ Nguồn", title: "Gửi lời tri ân tới các anh hùng thương binh liệt sĩ & Người có công!" },
+    8: {
+        tag: "Chào Mùa Tựu Trường – Ươm Mầm Ước Mơ",
+        title: "Gửi nhau lời chúc trước thềm năm học mới, tiếp thêm sự tự tin, cùng đặt những mục tiêu tốt đẹp và sẵn sàng cho hành trình khám phá tri thức!"
+    },
 
-        8: { tag: "Chào Năm Học Mới", title: "Tự tin bước vào năm học mới với khí thế & Mục tiêu rực rỡ!" },
+    9: {
+        tag: "Mùa Khai Trường – Trung Thu Yêu Thương",
+        title: "Trao nhau lời chúc năm học mới, sẻ chia niềm vui đêm trăng, cùng vun đắp tình bạn đẹp và lan tỏa yêu thương trong mái trường thân yêu!"
+    },
 
-        9: { tag: "Vui Hội Trăng Rằm", title: "Gửi lời chúc Tết Trung Thu ấm áp & Bút tích yêu thương tới bạn bè!" },
+    10: {
+        tag: "Tháng Yêu Thương – Tôn Vinh Phụ Nữ 20/10",
+        title: "Gửi những lời chúc ngọt ngào đến bà, mẹ, cô giáo và các bạn nữ, trao nhau sự quan tâm, tiếp thêm niềm vui và cùng học tập thật tốt!"
+    },
 
-        10: { tag: "Chào Mừng 20/10", title: "Hái ngàn hoa điểm 10 & Gửi lời chúc mừng tới Cô giáo và các bạn nữ!" },
+    11: {
+        tag: "Tháng Tri Ân & Yêu Thương – 20/11",
+        title: "Gửi ngàn lời tri ân đến thầy cô, trao nhau những lời chúc tốt đẹp, tiếp thêm niềm tin và cùng nhau chinh phục kỳ thi giữa kỳ!"
+    },
 
-        11: { tag: "Tri Ân Thầy Cô 20/11", title: "Gửi tấm lòng tri ân sâu sắc & Lời chúc tốt đẹp nhất tới Thầy Cô giáo!" },
-
-        12: { tag: "Quyết Tâm Ôn Thi HK1", title: "Cùng nhau ôn tập tốt & Đạt kết quả thật cao trong kỳ thi Học Kỳ 1!" }
-
-    };
+    12: {
+        tag: "Tháng Tổng Kết – Ước Mơ & Hy Vọng",
+        title: "Gửi nhau lời chúc mùa lễ hội an lành, tiếp thêm động lực ôn tập, cùng nhìn lại những điều tốt đẹp và đón chờ một năm mới đầy hy vọng!"
+    }
+};
 
     // TỰ ĐỘNG LẤY THÁNG HIỆN TẠI
 
@@ -667,6 +702,7 @@ const isOwner = Boolean(
 );
 
 const canDelete = isAdmin || isOwner;
+const canEdit = isOwner;
 
 
                             const likeCount = likeArray.length;
@@ -759,15 +795,38 @@ const canDelete = isAdmin || isOwner;
 
                                         </span>
 
-                                        ${canDelete ? `
+                                       
+${canEdit ? `
+    <button
+        type="button"
+        onclick="openEditKindnessModal('${msg.id}')"
+        title="Chỉnh sửa bài viết"
+        class="px-2.5 py-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 text-xs cursor-pointer">
+        <i class="fa-solid fa-pen"></i>
+    </button>
+` : ''}
 
-                                            <button onclick="handleDeleteMessageByAdmin('${msg.id}')" style="padding: 6px 10px; background: rgba(244,63,94,0.2); border: 1px solid rgba(244,63,94,0.4); border-radius: 10px; color: #f43f5e; cursor: pointer; font-size: 12px;" class="cursor-pointer">
+${canDelete ? `
+    <div class="relative">
+        <button
+            type="button"
+            onclick="this.nextElementSibling.classList.toggle('hidden')"
+            title="Tùy chọn bài viết"
+            class="px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
+            <i class="fa-solid fa-ellipsis"></i>
+        </button>
 
-                                                <i class="fa-solid fa-trash-can"></i>
+        <div class="hidden absolute right-0 top-full mt-1 z-50 bg-slate-800 border border-slate-600 rounded-xl shadow-xl p-1 min-w-24">
+            <button
+                type="button"
+                onclick="handleDeleteMessageByAdmin('${msg.id}')"
+                class="w-full text-left px-3 py-2 text-xs text-rose-400 hover:bg-slate-700 rounded-lg cursor-pointer">
+                <i class="fa-solid fa-trash-can mr-1"></i> Xóa
+            </button>
+        </div>
+    </div>
+` : ''}
 
-                                            </button>
-
-                                        ` : ''}
 
                                     </div>
 
@@ -1195,6 +1254,171 @@ window.handleDeleteMessageByAdmin = async function(id) {
     await deleteMessageFromCloudOrLocal(id);
 };
 
+
+window.openEditKindnessModal = function(id) {
+    const msg = kindnessMessages.find(
+        m => String(m.id) === String(id)
+    );
+
+    if (!msg) {
+        alert("Không tìm thấy bài viết!");
+        return;
+    }
+
+    const currentUid = firebase.auth().currentUser?.uid;
+
+    if (!currentUid || String(msg.senderId) !== String(currentUid)) {
+        alert("Bạn chỉ được chỉnh sửa bài viết của mình!");
+        return;
+    }
+
+    const modal = document.getElementById("kindness-modal");
+    const body = document.getElementById("kindness-modal-body");
+
+    if (!modal || !body) return;
+
+    body.innerHTML = `
+        <h3 class="text-base font-bold text-cyan-300 mb-4">
+            ✏️ Chỉnh sửa lời chúc
+        </h3>
+
+        <label class="block text-xs text-slate-300 mb-2">
+            Người nhận
+        </label>
+
+        <input
+            id="edit-kindness-receiver"
+            type="text"
+            value="${escapeHTML(msg.receiver)}"
+            class="w-full bg-slate-950 border border-slate-700 text-white p-3 rounded-xl mb-3 text-sm"
+        >
+
+        <label class="block text-xs text-slate-300 mb-2">
+            Nội dung lời chúc
+        </label>
+
+        <textarea
+            id="edit-kindness-content"
+            rows="5"
+            class="w-full bg-slate-950 border border-slate-700 text-white p-3 rounded-xl text-sm resize-none"
+        >${escapeHTML(msg.content)}</textarea>
+
+        <p class="text-xs text-amber-300 mt-2">
+            🛡️ Nội dung chỉnh sửa sẽ được kiểm duyệt lại.
+        </p>
+
+        <div style="display:grid !important; grid-template-columns:1fr 1fr !important; gap:12px; margin-top:16px; width:100% !important;">
+
+    <button
+        type="button"
+        onclick="closeKindnessModal()"
+        style="display:block !important; width:100% !important; min-width:0 !important; height:44px !important; padding:0 12px !important; background:#334155; color:white; border-radius:12px; font-size:14px; font-weight:bold; white-space:nowrap !important; cursor:pointer;">
+        Hủy
+    </button>
+
+    <button
+        type="button"
+        id="btn-save-kindness-edit"
+        style="display:block !important; width:100% !important; min-width:0 !important; height:44px !important; padding:0 12px !important; background:#0891b2; color:white; border-radius:12px; font-size:14px; font-weight:bold; white-space:nowrap !important; cursor:pointer;">
+        💾 Lưu chỉnh sửa
+    </button>
+
+</div>
+    `;
+
+    document.getElementById("btn-save-kindness-edit").onclick =
+        () => saveEditedKindnessMessage(id);
+
+    modal.classList.remove("hidden");
+};
+
+
+window.saveEditedKindnessMessage = async function(id) {
+    const msg = kindnessMessages.find(
+        m => String(m.id) === String(id)
+    );
+
+    if (!msg) return;
+
+    const currentUid = firebase.auth().currentUser?.uid;
+
+    if (!currentUid || String(msg.senderId) !== String(currentUid)) {
+        alert("Bạn không có quyền chỉnh sửa bài viết này!");
+        return;
+    }
+
+    const content = document
+        .getElementById("edit-kindness-content")
+        ?.value.trim();
+
+    const receiver = document
+        .getElementById("edit-kindness-receiver")
+        ?.value.trim() || "Tất cả bạn bè";
+
+    if (!content || content.length < 6) {
+        alert("Lời chúc phải có ít nhất 6 ký tự!");
+        return;
+    }
+
+    if (typeof window.checkSchoolContent !== "function") {
+        alert("Bộ lọc nội dung chưa được tải!");
+        return;
+    }
+
+    const moderation = window.checkSchoolContent(
+        content, "kindness"
+    );
+
+    if (moderation.status !== "approved") {
+        alert(moderation.message || "Nội dung chưa phù hợp!");
+        return;
+    }
+
+    if (!window.db) {
+        alert("Firebase chưa kết nối!");
+        return;
+    }
+
+    const saveBtn = document.getElementById(
+        "btn-save-kindness-edit"
+    );
+
+    if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Đang lưu...";
+    }
+
+    try {
+        await window.db
+            .collection("kindness_messages")
+            .doc(String(id))
+            .update({
+                content: content,
+                receiver: receiver,
+                editedAt: Date.now()
+            });
+
+        closeKindnessModal();
+
+        showKindnessStatus(
+            "✅ Đã chỉnh sửa lời chúc thành công!",
+            "text-emerald-400"
+        );
+
+    } catch (error) {
+        console.error("Lỗi chỉnh sửa lời chúc:", error);
+
+        alert(
+            "Không lưu được chỉnh sửa. Hãy kiểm tra quyền Firestore!"
+        );
+    } finally {
+        if (saveBtn && saveBtn.isConnected) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "💾 Lưu chỉnh sửa";
+        }
+    }
+};
+
 window.handleSendKindnessMessage = async function() {
 
     const input = document.getElementById('kindness-input');
@@ -1251,8 +1475,7 @@ const savedAccount = JSON.parse(
     localStorage.getItem("cyberUser") || "null"
 );
 
-const senderId = savedAccount?.uid || savedAccount?.email?.toLowerCase() || null;
-
+const senderId = firebase.auth().currentUser?.uid || null;
     const newMessage = {
 
        
@@ -1330,19 +1553,36 @@ setTimeout(() => {
 };
 
 function showKindnessStatus(msg, textClass) {
-
     const statusDiv = document.getElementById('kindness-status');
+    if (!statusDiv) return;
 
-    if (statusDiv) {
+    statusDiv.className = `mt-1 font-bold ${textClass}`;
+    statusDiv.classList.remove('hidden');
 
-        statusDiv.className = `mt-1 font-bold ${textClass}`;
+    statusDiv.replaceChildren();
 
-        statusDiv.innerText = msg;
+    const message = document.createElement('span');
+    message.textContent = msg;
 
-        statusDiv.classList.remove('hidden');
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.textContent = '✕';
+    closeBtn.title = 'Đóng thông báo';
+    closeBtn.setAttribute('aria-label', 'Đóng thông báo');
+    closeBtn.style.cssText =
+        'margin-left:12px;padding:2px 9px;border-radius:8px;' +
+        'background:#be123c;color:white;cursor:pointer;font-size:16px;';
 
-    }
+    closeBtn.onclick = function () {
+       statusDiv.style.display = 'none';
+    };
 
+    statusDiv.style.display = 'flex';
+    statusDiv.style.alignItems = 'center';
+    statusDiv.style.justifyContent = 'flex-start';
+    statusDiv.style.gap = '12px';
+
+    statusDiv.append(message, closeBtn);
 }
 
 function formatDateDisplay(dateString) {
