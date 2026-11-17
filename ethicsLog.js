@@ -99,7 +99,7 @@ window.renderEthicsLogModule = function(containerId) {
                         <label class="block text-xs font-semibold text-slate-300">Hình ảnh / Tệp minh họa <span class="text-slate-500 font-normal">(Không bắt buộc)</span>:</label>
                         
                         <div class="relative border border-dashed border-slate-800 hover:border-amber-500/50 bg-slate-950/60 hover:bg-slate-950/90 rounded-xl p-2 text-center transition-all cursor-pointer group h-[107px] flex flex-col justify-center items-center" id="ethics-upload-zone" onclick="document.getElementById('ethics-file-input').click()">
-                            <input type="file" id="ethics-file-input" accept="image/*,.pdf,.doc,.docx" class="hidden" onchange="handleEthicsFileSelect(event)">
+                            <input type="file" id="ethics-file-input" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleEthicsFileSelect(event)">
                             <div id="ethics-upload-prompt" class="flex flex-col items-center justify-center">
                                 <div class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-800 group-hover:border-amber-500/40 flex items-center justify-center text-slate-400 group-hover:text-amber-400 mb-1 transition-all">
                                     <i class="fa-solid fa-cloud-arrow-up text-xs"></i>
@@ -137,7 +137,8 @@ window.renderEthicsLogModule = function(containerId) {
                         <span>DÒNG THỜI GIAN CÂU CHUYỆN ĐẸP</span>
                     </h4>
                 </div>
-<div class="space-y-2 pr-1" id="ethics-feed-container"></div>
+
+                <div class="max-h-[600px] overflow-y-auto space-y-2 pr-1 custom-scroll" id="ethics-feed-container"></div>
             </div>
         </div>
 
@@ -246,7 +247,7 @@ groupedByDate[dateStr].sort((a, b) => {
                                     <div class="flex flex-col gap-2 w-full">
                                         <div class="flex items-center justify-between w-full">
                                             <span class="text-[11px] text-slate-500 font-mono">
-                                               ${escapeHTML(log.date ? log.date.split('-').reverse().join('/') : '')} – ${escapeHTML(log.time || '')}
+                                                ${escapeHTML(/^\d{4}-\d{2}-\d{2}$/.test(log.date || '') ? `${log.date.slice(8, 10)}/${log.date.slice(5, 7)}/${log.date.slice(0, 4)} – ${log.time || ''}` : (log.time || ''))}
                                             </span>
                                             <button onclick="showAIFeedbackModal('${log.id}')" class="inline-flex items-center gap-1 text-[9px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20 shrink-0">
                                                 <span>✓ AI Verified</span>
@@ -284,25 +285,11 @@ groupedByDate[dateStr].sort((a, b) => {
                                                     </span>
                                                 </span>
 
-  
-${(currentUserId && log.authorId && currentUserId === log.authorId) ? `
-    <button
-        onclick="openEditEthicsLogModal('${log.id}')"
-        class="text-cyan-400 hover:text-white bg-cyan-500/20 hover:bg-cyan-600 rounded-lg border border-cyan-500/40 px-3 py-2 text-xs font-bold cursor-pointer"
-        title="Chỉnh sửa nhật ký">
-        <i class="fa-solid fa-pen text-xs"></i>
-    </button>
-` : ''}
-
-${(isAdmin || (currentUserId && log.authorId && currentUserId === log.authorId)) ? `
-    <button
-        onclick="handleDeleteEthicsLogByAdmin('${log.id}')"
-        style="padding: 6px 10px;"
-        title="Xóa nhật ký">
-        <i class="fa-solid fa-trash-can text-xs"></i>
-    </button>
-` : ''}
-
+                                              ${(isAdmin || (currentUserId && log.authorId && currentUserId === log.authorId)) ? `
+                                                    <button onclick="handleDeleteEthicsLogByAdmin('${log.id}')" style="padding: 6px 10px;" class="text-rose-400 hover:text-white bg-rose-500/20 hover:bg-rose-600 rounded-lg border border-rose-500/40 transition-all text-xs font-bold flex items-center justify-center cursor-pointer shrink-0" title="Xóa bài viết">
+                                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                                    </button>
+                                                ` : ''}
                                             </div>
                                         </div>
                                     </div>
@@ -412,13 +399,37 @@ window.submitEthicsLog = async function(event) {
         return;
     }
 
+    // Giống Trạm Tử Tế: nén ảnh thành JPEG Base64 trước khi lưu Firestore.
     let imageUrl = "";
     if (file) {
-        imageUrl = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = (e) => resolve(e.target.result);
-            reader.readAsDataURL(file);
-        });
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedTypes.includes(file.type) || file.size === 0 || file.size > 5 * 1024 * 1024) {
+            alert("Chỉ chọn ảnh JPG, PNG hoặc WebP, tối đa 5 MB.");
+            return;
+        }
+        try {
+            const img = await new Promise((resolve, reject) => {
+                const image = new Image();
+                const url = URL.createObjectURL(file);
+                image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+                image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Không đọc được ảnh")); };
+                image.src = url;
+            });
+            const canvas = document.createElement("canvas");
+            const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            for (const quality of [0.8, 0.6, 0.4, 0.25]) {
+                imageUrl = canvas.toDataURL("image/jpeg", quality);
+                if (imageUrl.length < 500000) break;
+            }
+            if (imageUrl.length >= 500000) throw new Error("Ảnh quá lớn sau khi nén");
+        } catch (error) {
+            console.error("Lỗi xử lý ảnh Nhật ký Đạo đức:", error);
+            alert("Không xử lý được ảnh. Vui lòng chọn ảnh khác hoặc bỏ ảnh để đăng bài.");
+            return;
+        }
     }
 
     if (resultBox) {
@@ -527,6 +538,8 @@ for (const w of absoluteToxicWords) {
                 bonusNote = " (+1 CCS từ tệp minh họa)";
             }
 
+            // Chỉ hiển thị thành công sau khi Firestore ghi xong.
+            const showEthicsSavedSuccess = () => {
             if (window.triggerEthicsConfetti) window.triggerEthicsConfetti();
 
             if (resultBox) {
@@ -548,6 +561,8 @@ for (const w of absoluteToxicWords) {
                     ${closeBtnHtml}
                 `;
             }
+
+            };
 
             const today = new Date();
            const currentFirebaseUser = window.firebase?.auth()?.currentUser;
@@ -576,6 +591,7 @@ if (!currentFirebaseUser) {
 }
 
 await window.db.collection("ethics_logs").add(newLog);
+showEthicsSavedSuccess();
 
 if (typeof addScore === "function") {
     addScore(earnedScore);
@@ -614,167 +630,6 @@ if (typeof addScore === "function") {
 };
 
 // 5. CÁC HÀM TƯƠNG TÁC THẢ TIM, BÁO CÁO & XEM ĐÁNH GIÁ AI
-
-window.openEditEthicsLogModal = function(id) {
-    const log = ethicsLogsList.find(
-        l => String(l.id) === String(id)
-    );
-    if (!log) return;
-
-    const user = window.firebase?.auth()?.currentUser;
-    if (!user || user.uid !== log.authorId) {
-        alert("Bạn chỉ được chỉnh sửa nhật ký của mình.");
-        return;
-    }
-
-    const modal = document.getElementById("ethics-modal");
-    const body = document.getElementById("ethics-modal-body");
-    if (!modal || !body) return;
-
-    body.innerHTML = `
-        <div class="space-y-4">
-            <h3 class="text-lg font-black text-cyan-400">
-                ✏️ Chỉnh sửa nhật ký
-            </h3>
-
-            <label class="block text-sm text-slate-300">
-                Nội dung nhật ký
-            </label>
-
-            <textarea
-                id="ethics-edit-content"
-                rows="7"
-                minlength="50"
-                class="w-full box-border min-w-0 bg-slate-950 text-white border border-slate-700 rounded-xl p-4 outline-none focus:border-cyan-400 resize-y"
-            >${escapeHTML(log.content || "")}</textarea>
-
-            <p class="text-xs text-amber-400">
-                🛡️ Nội dung chỉnh sửa sẽ được kiểm duyệt lại.
-                Yêu cầu tối thiểu 50 ký tự.
-            </p>
-
-            <div id="ethics-edit-status"
-                 class="hidden text-sm text-rose-400"></div>
-
-            <div class="flex items-center justify-center gap-3 mt-5">
-
-    <button
-        type="button"
-        onclick="closeEthicsModal()"
-        class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold rounded-xl transition-all whitespace-nowrap">
-        ✖ Hủy
-    </button>
-
-    <button
-        type="button"
-        id="btn-save-ethics-edit"
-        class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold rounded-xl transition-all shadow-md whitespace-nowrap">
-        💾 Lưu chỉnh sửa
-    </button>
-
-</div>
-        </div>
-    `;
-
-    document.getElementById("btn-save-ethics-edit")
-        .addEventListener("click", () => {
-            window.saveEditedEthicsLog(id);
-        });
-
-    modal.classList.remove("hidden");
-    modal.style.display = "flex";
-};
-
-
-
-window.saveEditedEthicsLog = async function(id) {
-    const log = ethicsLogsList.find(
-        l => String(l.id) === String(id)
-    );
-
-    if (!log) return;
-
-    const user = window.firebase?.auth()?.currentUser;
-
-    if (!user || user.uid !== log.authorId) {
-        alert("Bạn chỉ được chỉnh sửa nhật ký của mình.");
-        return;
-    }
-
-    const input = document.getElementById("ethics-edit-content");
-    const statusBox = document.getElementById("ethics-edit-status");
-    const saveBtn = document.getElementById("btn-save-ethics-edit");
-
-    if (!input || !statusBox || !saveBtn) return;
-
-    const text = input.value.trim();
-
-    const showError = (message) => {
-        statusBox.textContent = message;
-        statusBox.classList.remove("hidden");
-    };
-
-    if (text.length < 50) {
-        showError("Nội dung phải có ít nhất 50 ký tự.");
-        return;
-    }
-
-    if (typeof window.checkSchoolContent !== "function") {
-        showError("Bộ kiểm duyệt chưa được tải.");
-        return;
-    }
-
-    const words = text.split(/\s+/);
-    const vowelRegex = /[aeiouăâêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i;
-    const meaninglessCount = words.filter(
-        w => w.length > 3 && !vowelRegex.test(w)
-    ).length;
-
-    if (
-        meaninglessCount >= 2 ||
-        /([a-zA-Z])\1{2,}/.test(text)
-    ) {
-        showError("Nội dung chứa chuỗi ký tự không phù hợp.");
-        return;
-    }
-
-    const moderation = window.checkSchoolContent(text, "ethics");
-
-    if (moderation.status !== "approved") {
-        showError("Nội dung chưa đạt yêu cầu kiểm duyệt. Vui lòng chỉnh sửa lại.");
-        return;
-    }
-
-    saveBtn.disabled = true;
-    saveBtn.textContent = "Đang lưu...";
-
-    try {
-        if (!window.db) {
-            throw new Error("Firebase chưa kết nối.");
-        }
-
-        await window.db
-            .collection("ethics_logs")
-            .doc(String(id))
-            .update({
-                content: text,
-                aiTag: "VIỆC TỐT",
-                aiFeedback: "🤖 AI: Cảm ơn bạn đã chia sẻ câu chuyện và bài học của mình.",
-                aiMeaning: "Lan tỏa những hành động tích cực trong trường học.",
-                editedAt: Date.now()
-            });
-
-        closeEthicsModal();
-
-    } catch (error) {
-        console.error("Lỗi chỉnh sửa nhật ký:", error);
-        showError("Không lưu được chỉnh sửa. Vui lòng kiểm tra quyền Firebase.");
-    } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "💾 Lưu chỉnh sửa";
-    }
-};
-
 window.showAIFeedbackModal = function(id) {
     const log = ethicsLogsList.find(l => String(l.id) === String(id));
     if (!log) return;
@@ -983,6 +838,12 @@ window.handleEthicsFileSelect = function(event) {
     const file = event.target.files[0];
     if (!file) return;
 
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size === 0 || file.size > 5 * 1024 * 1024) {
+        window.removeEthicsFile();
+        alert("Chỉ chọn ảnh JPG, PNG hoặc WebP, tối đa 5 MB.");
+        return;
+    }
+
     const imgThumb = document.getElementById('ethics-img-thumb');
     const fileIcon = document.getElementById('ethics-file-icon');
     imgThumb.classList.add('hidden');
@@ -1035,18 +896,10 @@ function countTotalEthicsReports() {
     return ethicsLogsList.reduce((total, l) => total + (Array.isArray(l.reports) ? l.reports.length : 0), 0);
 }
 
-
 function closeEthicsModal() {
     const modal = document.getElementById('ethics-modal');
-    if (!modal) return;
-
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    modal.style.display = 'none';
+    if (modal) modal.classList.add('hidden');
 }
-
-window.closeEthicsModal = closeEthicsModal;
-
 
 
 window.handleDeleteEthicsLogByAdmin = async function(id) {

@@ -80,6 +80,8 @@ function updateAuthDisplay() {
 
                 <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-xl font-bold" id="user-score">${currentScore} CCS</span>
 
+                <button type="button" onclick="openProfileEditor()" class="text-cyan-300 hover:text-white text-xs cursor-pointer ml-1 p-1" title="Chỉnh sửa hồ sơ" aria-label="Chỉnh sửa hồ sơ"><i class="fa-solid fa-pen-to-square"></i></button>
+
                 <button onclick="handleLogout()" class="text-slate-400 hover:text-red-400 text-xs cursor-pointer ml-1" title="Đăng xuất">
 
                     <i class="fa-solid fa-right-from-bracket"></i>
@@ -125,6 +127,104 @@ function updateAuthDisplay() {
 }
 
 
+
+// Chỉnh sửa hồ sơ trên cả điện thoại và máy tính, không sửa điểm CCS.
+window.openProfileEditor = function () {
+    let user;
+    try { user = JSON.parse(localStorage.getItem('cyberUser') || 'null'); } catch (_) { user = null; }
+    if (!user || !user.loggedIn || user.loginMethod !== 'google') {
+        alert('Vui lòng đăng nhập Google để chỉnh sửa hồ sơ.'); return;
+    }
+    const previous = document.getElementById('ccp-profile-modal');
+    if (previous) previous.remove();
+    const modal = document.createElement('div');
+    modal.id = 'ccp-profile-modal';
+    modal.className = 'fixed inset-0 z-[10001] bg-slate-950/85 flex items-center justify-center p-4';
+    modal.innerHTML = `
+      <div role="dialog" aria-modal="true" aria-labelledby="ccp-profile-title" class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-slate-900 border border-cyan-500/40 rounded-2xl p-5 text-white shadow-2xl">
+        <div class="flex justify-between items-center mb-4"><h2 id="ccp-profile-title" class="font-bold text-lg">Chỉnh sửa hồ sơ</h2><button type="button" id="ccp-profile-close" aria-label="Đóng" class="px-3 py-1 rounded-lg bg-slate-700">✕</button></div>
+        <form id="ccp-profile-form" class="space-y-3">
+          <label class="block text-sm">Họ và tên <input name="name" maxlength="100" required class="mt-1 w-full rounded-lg bg-slate-800 border border-slate-600 p-3 text-white" /></label>
+          <label class="block text-sm">Lớp <input name="classRoom" maxlength="40" required class="mt-1 w-full rounded-lg bg-slate-800 border border-slate-600 p-3 text-white" /></label>
+          <label class="block text-sm">Trường <input name="school" maxlength="150" required class="mt-1 w-full rounded-lg bg-slate-800 border border-slate-600 p-3 text-white" /></label>
+          <label class="block text-sm">Tỉnh/Thành phố <input name="province" maxlength="100" required class="mt-1 w-full rounded-lg bg-slate-800 border border-slate-600 p-3 text-white" /></label>
+          <p class="text-xs text-slate-400">Gmail và điểm CCS được giữ nguyên.</p>
+          <p id="ccp-profile-error" role="alert" class="text-sm text-rose-300 hidden"></p>
+          <button type="submit" id="ccp-profile-save" class="w-full rounded-xl bg-cyan-600 hover:bg-cyan-500 p-3 font-bold">Lưu thay đổi</button>
+        </form>
+      </div>`;
+    document.body.appendChild(modal);
+    const form = modal.querySelector('#ccp-profile-form');
+    form.elements.name.value = user.name || '';
+    form.elements.classRoom.value = user.classRoom || user.className || '';
+    form.elements.school.value = user.school || user.schoolName || '';
+    form.elements.province.value = user.province || user.city || user.provinceName || '';
+    const close = () => modal.remove();
+    modal.querySelector('#ccp-profile-close').addEventListener('click', close);
+    modal.addEventListener('click', e => { if (e.target === modal) close(); });
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const values = {
+            name: form.elements.name.value.trim(),
+            classRoom: form.elements.classRoom.value.trim(),
+            school: form.elements.school.value.trim(),
+            province: form.elements.province.value.trim()
+        };
+        if (Object.values(values).some(v => !v)) return;
+        const save = modal.querySelector('#ccp-profile-save');
+        const errorBox = modal.querySelector('#ccp-profile-error');
+        save.disabled = true; save.textContent = 'Đang lưu...';
+        errorBox.classList.add('hidden');
+        try {
+            if (!window.db || typeof firebase === 'undefined' || !firebase.apps.length) throw new Error('Chưa kết nối Firebase.');
+            const authUser = firebase.auth().currentUser;
+            const latest = JSON.parse(localStorage.getItem('cyberUser') || 'null');
+            if (!authUser || !authUser.email || !latest || !latest.loggedIn || latest.loginMethod !== 'google' ||
+                latest.uid !== authUser.uid || latest.email?.toLowerCase() !== authUser.email.toLowerCase()) {
+                throw new Error('Phiên đăng nhập đã thay đổi. Vui lòng đăng nhập lại.');
+            }
+            // Đợi mọi lượt đồng bộ điểm đang chạy trước khi cập nhật hồ sơ.
+            if (typeof ccsSyncQueue !== 'undefined') await ccsSyncQueue.catch(() => {});
+            const docId = authUser.email.toLowerCase().replace(/[^a-zA-Z0-9]/g, '_');
+            const docRef = window.db.collection('users').doc(docId);
+            await window.db.runTransaction(async tx => {
+                const snap = await tx.get(docRef);
+                if (snap.exists && snap.data().uid && snap.data().uid !== authUser.uid) {
+                    throw new Error('Hồ sơ này thuộc tài khoản khác.');
+                }
+                tx.set(docRef, {
+                    uid: authUser.uid, name: values.name, className: values.classRoom,
+                    school: values.school, province: values.province,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            });
+            // Cập nhật cả hồ sơ theo UID để lần đăng nhập sau không lấy lại tên cũ.
+            // Chỉ cập nhật trường hồ sơ, không chạm tới CCS.
+            await window.db.collection('users').doc(authUser.uid).set({
+                uid: authUser.uid, email: authUser.email.toLowerCase(),
+                name: values.name, classRoom: values.classRoom,
+                school: values.school, province: values.province,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+            const stillCurrent = JSON.parse(localStorage.getItem('cyberUser') || 'null');
+            if (stillCurrent && stillCurrent.uid === authUser.uid) {
+                Object.assign(stillCurrent, values, {className: values.classRoom});
+                localStorage.setItem('cyberUser', JSON.stringify(stillCurrent));
+            }
+            updateAuthDisplay();
+            if (typeof renderLeaderboard === 'function') renderLeaderboard();
+            if (typeof window.initPersonalLeaderboardListener === 'function') window.initPersonalLeaderboardListener();
+            close();
+            alert('Đã lưu thông tin hồ sơ.');
+        } catch (err) {
+            console.error('Lỗi lưu hồ sơ:', err);
+            errorBox.textContent = 'Chưa lưu được: ' + (err.message || 'Vui lòng thử lại.');
+            errorBox.classList.remove('hidden');
+        } finally {
+            save.disabled = false; save.textContent = 'Lưu thay đổi';
+        }
+    });
+};
 
 async function handleLogout() {
     try {

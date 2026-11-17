@@ -37,6 +37,11 @@ senderId: data.senderId || null,
                         receiver: data.receiver || "Tất cả bạn bè",
 
                         content: data.content || "",
+                        attachmentUrl: data.attachmentUrl || "",
+attachmentName: data.attachmentName || "",
+attachmentType: data.attachmentType || "",
+
+
 
                         aiComment: data.aiComment || "🤖 AI: ✨ Lời chúc tuyệt vời!",
 
@@ -495,6 +500,19 @@ const monthlyEvents = {
 
 </div>
 
+                <!-- Tải ảnh minh họa lời chúc -->
+                <div class="mt-3 rounded-xl border border-dashed border-cyan-500/40 bg-slate-950/60 p-3">
+                    <label for="kindness-file-input" class="flex items-center gap-2 text-xs font-bold text-cyan-300 cursor-pointer w-fit">
+                        <i class="fa-solid fa-image"></i> 📎 Chọn ảnh đính kèm (Không bắt buộc – JPG, PNG, WebP; tối đa 5 MB)
+                    </label>
+                    <input id="kindness-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full mt-2 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-cyan-700 file:px-3 file:py-2 file:text-white file:cursor-pointer" onchange="handleKindnessFileSelect(event)">
+                    <div id="kindness-file-preview" class="hidden mt-3 items-center gap-3">
+                        <img id="kindness-img-thumb" alt="Xem trước ảnh" class="hidden w-16 h-16 object-cover rounded-lg border border-slate-600">
+                        <span id="kindness-filename" class="hidden"></span>
+                        <button type="button" onclick="removeKindnessFile()" class="rounded-lg bg-rose-600/20 border border-rose-500/40 px-3 py-1.5 text-xs font-bold text-rose-300">✕ Bỏ ảnh</button>
+                    </div>
+                </div>
+
                 <div id="kindness-status" class="mt-2 text-[11px] hidden"></div>
 
             </div>
@@ -746,6 +764,18 @@ const canEdit = isOwner;
                                             "${escapeHTML(msg.content)}"
 
                                         </span>
+
+${msg.attachmentUrl && msg.attachmentType?.startsWith("image/") ? `
+    <div class="mt-2 mb-2">
+        <img
+            src="${escapeHTML(msg.attachmentUrl)}"
+            alt="Ảnh minh họa lời chúc"
+            loading="lazy"
+            class="max-w-full max-h-64 object-contain rounded-xl border border-slate-700"
+        >
+    </div>
+` : ''}
+
 
                                         <span class="text-xs text-teal-300 bg-teal-500/10 px-2.5 py-1 rounded-lg border border-teal-500/20 w-fit font-mono hidden sm:inline-block">
 
@@ -1419,6 +1449,44 @@ window.saveEditedKindnessMessage = async function(id) {
     }
 };
 
+// Xem trước ảnh được chọn; giữ nguyên ảnh trong input để hàm gửi sử dụng.
+window.handleKindnessFileSelect = function(event) {
+    const file = event?.target?.files?.[0];
+    const preview = document.getElementById('kindness-file-preview');
+    const thumb = document.getElementById('kindness-img-thumb');
+    const name = document.getElementById('kindness-filename');
+    if (!file) { window.removeKindnessFile(); return; }
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type) || file.size > 5 * 1024 * 1024 || file.size === 0) {
+        window.removeKindnessFile();
+        showKindnessStatus('⚠️ Chỉ chọn ảnh JPG, PNG hoặc WebP có dung lượng tối đa 5 MB.', 'text-rose-400');
+        return;
+    }
+    if (name) name.textContent = file.name;
+    if (preview) { preview.classList.remove('hidden'); preview.classList.add('flex'); }
+    if (thumb) {
+        thumb.classList.add('hidden');
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (document.getElementById('kindness-file-input')?.files?.[0] !== file) return;
+            thumb.src = reader.result;
+            thumb.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+};
+
+window.removeKindnessFile = function() {
+    const input = document.getElementById('kindness-file-input');
+    const preview = document.getElementById('kindness-file-preview');
+    const thumb = document.getElementById('kindness-img-thumb');
+    const name = document.getElementById('kindness-filename');
+    if (input) input.value = '';
+    if (preview) { preview.classList.add('hidden'); preview.classList.remove('flex'); }
+    if (thumb) { thumb.removeAttribute('src'); thumb.classList.add('hidden'); }
+    if (name) name.textContent = '';
+};
+
 window.handleSendKindnessMessage = async function() {
 
     const input = document.getElementById('kindness-input');
@@ -1476,6 +1544,69 @@ const savedAccount = JSON.parse(
 );
 
 const senderId = firebase.auth().currentUser?.uid || null;
+
+
+let attachmentUrl = "";
+let attachmentName = "";
+let attachmentType = "";
+
+const file = document.getElementById("kindness-file-input")?.files?.[0];
+
+if (file) {
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        showKindnessStatus("Ảnh không hợp lệ hoặc vượt quá 5 MB.", "text-rose-400");
+        return;
+    }
+
+    try {
+        const img = await new Promise((resolve, reject) => {
+            const image = new Image();
+            const url = URL.createObjectURL(file);
+
+            image.onload = () => {
+                URL.revokeObjectURL(url);
+                resolve(image);
+            };
+            image.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject(new Error("Không đọc được ảnh"));
+            };
+            image.src = url;
+        });
+
+        const canvas = document.createElement("canvas");
+        const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        for (const quality of [0.8, 0.6, 0.4, 0.25]) {
+            attachmentUrl = canvas.toDataURL("image/jpeg", quality);
+            if (attachmentUrl.length < 500000) break;
+        }
+
+        if (attachmentUrl.length >= 500000) {
+            throw new Error("Ảnh vẫn quá lớn sau khi nén");
+        }
+
+        attachmentName = file.name;
+        attachmentType = "image/jpeg";
+
+    } catch (error) {
+        console.error("Lỗi xử lý ảnh:", error);
+        showKindnessStatus("Không xử lý được ảnh.", "text-rose-400");
+        return;
+    }
+}
+
     const newMessage = {
 
        
@@ -1485,6 +1616,9 @@ receiver: receiver,
 
 
         content: content,
+        attachmentUrl: attachmentUrl,
+attachmentName: attachmentName,
+attachmentType: attachmentType,
 
 aiComment: aiReview,
 
@@ -1549,6 +1683,8 @@ setTimeout(() => {
     input.value = '';
 
     if (receiverInput) receiverInput.value = '';
+
+    window.removeKindnessFile();
 
 };
 
