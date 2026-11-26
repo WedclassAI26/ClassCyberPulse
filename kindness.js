@@ -837,24 +837,14 @@ ${canEdit ? `
 ` : ''}
 
 ${canDelete ? `
-    <div class="relative">
-        <button
-            type="button"
-            onclick="this.nextElementSibling.classList.toggle('hidden')"
-            title="Tùy chọn bài viết"
-            class="px-2.5 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">
-            <i class="fa-solid fa-ellipsis"></i>
-        </button>
-
-        <div class="hidden absolute right-0 top-full mt-1 z-50 bg-slate-800 border border-slate-600 rounded-xl shadow-xl p-1 min-w-24">
-            <button
-                type="button"
-                onclick="handleDeleteMessageByAdmin('${msg.id}')"
-                class="w-full text-left px-3 py-2 text-xs text-rose-400 hover:bg-slate-700 rounded-lg cursor-pointer">
-                <i class="fa-solid fa-trash-can mr-1"></i> Xóa
-            </button>
-        </div>
-    </div>
+    <button
+        type="button"
+        onclick="handleDeleteMessageByAdmin('${msg.id}')"
+        title="Xóa bài viết"
+        aria-label="Xóa bài viết"
+        class="px-2.5 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-xs cursor-pointer">
+        <i class="fa-solid fa-trash-can"></i>
+    </button>
 ` : ''}
 
 
